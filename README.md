@@ -70,4 +70,4 @@ road, concrete and ground textures are from [Poly Haven](https://polyhaven.com) 
 
 this is an unofficial hobby project, not affiliated with or endorsed by any bike or gear maker.
 
-i haven't picked a license yet, so my code and engine clips are all rights reserved for now. the other assets keep their own licenses.
+the engine clips are my own. i haven't picked a license yet, so my code and those clips are all rights reserved for now. the other assets keep their own licenses.
