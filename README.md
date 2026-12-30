@@ -1,60 +1,52 @@
 (README AND PUSHED TO GITHUB WITH CLAUDE)
 
-# Otabai v3.3
+# otabai v3.3
 
-A first-person arcade motorcycle game in the browser, built with Three.js and Web Audio. Feel comes first: weight, speed, sound and split-second focus.
+my first person arcade motorcycle game. it runs in the browser (three.js + web audio). i care about how it feels before anything else: weight, speed, sound.
 
-![Otabai v3.3](screenshots/v3.3.png)
+![otabai v3.3](screenshots/v3.3.png)
 
-## Play
+## play it
 
-1. Download the repository (Code, then Download ZIP) and unzip it.
-2. Open `otabai.html` in Chrome or Edge. Keep the `models` folder next to it.
-3. Click once so sound can start.
+download the zip (Code > Download ZIP), unzip it and open `otabai.html` in chrome or edge. keep the `models` folder next to it. click once so the sound starts. no install, no server, no internet.
 
-No install, no server and no internet connection are needed.
+you get a superbike with real gear ratios, counter steering, aero tuck, wheelies, speed wobble and slow mo crashes. three maps: german autobahn, tokyo shuto at night and dallas. there's traffic, near miss combos, police chases, three cameras, a working dash and a phone with a map.
 
-## What is in it
+## engine sound
 
-- One superbike with real-ratio gearing, lean and counter-steer, aero tuck, wheelies, a recoverable speed wobble and slow-motion crashes
-- Three maps: German Autobahn (default), Tokyo Shuto Expressway at night and a Dallas interstate
-- Traffic, close calls with a combo score, slipstream, high beam and police chases
-- Visor, chest and low cameras, a live dash and a phone with map and radar
-- A tuning drawer (Tab) where every feel value can be changed while riding, and saved as JSON
+at first you only get a quiet synth engine. for the real one press Tab, hit `load engine clips` and pick the five `h2r_` files in `engine-clips/`. the `s1k_` ones are a second engine, load one set or the other.
 
-## Unreal Engine 5 version
+## controls
 
-A C++ version is in progress in Unreal Engine 5. Its code is not in this repository yet.
+```
+W / S          throttle / brake (stopped, hold S to reverse)
+A / D          lean
+Shift          tuck
+Space          wheelie (hold W too)
+X              rear brake
+C              clutch
+E / Q          gear up / down
+M              auto / manual
+V              camera
+F              flash high beam
+P              phone (arrows, Enter, Esc)
+B / right click  look back
+R              reset
+Tab            tuning sliders
+H              key list
+```
 
-![Unreal Engine 5 prototype: overcast Dallas with traffic](screenshots/ue5.png)
+a gamepad works too: RT / LT throttle and brake, left stick to lean, X tuck, A wheelie, B rear brake, RB / LB gears, Y camera, start to reset.
 
-## Controls
+## unreal engine 5
 
-| key | does | pad |
-|---|---|---|
-| W / S | throttle / brake (stopped, hold S to reverse) | RT / LT |
-| A / D | lean | left stick |
-| Shift | aero tuck | X |
-| Space | clutch-up wheelie, with W held | A |
-| X | rear brake | B |
-| C | manual clutch | left stick click |
-| E / Q | gear up / down | RB / LB |
-| M | auto / manual | |
-| V | camera | Y |
-| F | flash the headlight | D-pad up |
-| P | phone (arrows, Enter, Esc) | |
-| B or right mouse | look back | right stick click |
-| R | reset | Start |
-| Tab | tuning drawer | |
-| H | key list | |
+i'm also building it in unreal engine 5 with c++. that code isn't up here yet.
 
-## Engine sound
+![the unreal engine 5 version, dallas](screenshots/ue5.png)
 
-Until you load the recordings, the game plays a quieter built-in synth engine. To hear the real one, open the drawer (Tab), choose `load engine clips` and pick the five `h2r_` files in `engine-clips/`. The browser normally remembers them. The `s1k_` files are a second engine: load one set or the other.
+## building it
 
-## Build from source
-
-Needs Node.js.
+you need node.js.
 
 ```
 npm install
@@ -62,23 +54,11 @@ npm run build
 npm test
 ```
 
-`src/` is the game, `test/` the checks, and `build.mjs` bundles everything into `otabai.html`.
+the code is in `src/`. my notes and tuning tips are in [docs/NOTES.md](docs/NOTES.md).
 
-## Repository
+## credits
 
-| folder | what |
-|---|---|
-| `src/`, `test/` | source and tests |
-| `models/` | the models the game loads |
-| `engine-clips/` | the two engine sound sets |
-| `screenshots/` | one per version from v2.2 |
-| `docs/NOTES.md` | development notes, version history and a feel-tuning playbook |
-
-Also left out of this public copy: third-party reference footage and photos, and older builds.
-
-## Credits and licences
-
-These models are used under the licences shown. What was changed is listed in [CREDITS.md](CREDITS.md).
+the models aren't mine. what i changed on them is in [CREDITS.md](CREDITS.md).
 
 - "Kawashaki ninja h2" (https://skfb.ly/oFUyy) by Jonrss is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 - "First Person arms" (https://skfb.ly/6WwNn) by DJMaesen is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
@@ -86,8 +66,8 @@ These models are used under the licences shown. What was changed is listed in [C
 - "Generic passenger car pack" (https://skfb.ly/6sUFy) by Comrade1280 is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 - "Pine trees pack (lowpoly, game ready, LODs)" (https://skfb.ly/pxNLU) by LOLIPOP is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 
-Road, concrete and ground textures are from [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com) (CC0). The layout of the Dallas map took its lane, median and guardrail arrangement from a [highway model by 99.Miles](https://sketchfab.com/3d-models/fixed-new-york-highway-interstate-95-f668f36f01d44a6cae4b6bfa2f9b3021); none of its meshes or textures are used. [Three.js](https://threejs.org) is MIT licensed.
+road, concrete and ground textures are from [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com) (CC0). the dallas lane and guardrail layout follows a [highway model by 99.Miles](https://sketchfab.com/3d-models/fixed-new-york-highway-interstate-95-f668f36f01d44a6cae4b6bfa2f9b3021), none of its meshes or textures are used. [Three.js](https://threejs.org) is MIT.
 
-This is an unofficial hobby project. It is not affiliated with or endorsed by any vehicle or equipment maker.
+this is an unofficial hobby project, not affiliated with or endorsed by any bike or gear maker.
 
-The engine clips are my own. No licence has been chosen yet for the game's own code or the clips, so all rights in them are reserved. The third-party assets keep their own licences.
+i haven't picked a license yet, so my code and engine clips are all rights reserved for now. the other assets keep their own licenses.

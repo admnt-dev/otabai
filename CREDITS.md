@@ -31,10 +31,10 @@ The CC BY and CC BY-SA licences ask for changes to be stated.
 ## Reference only, not in this repository
 
 [FIXED] New York, Highway Interstate 95 by 99.Miles (https://sketchfab.com/3d-models/fixed-new-york-highway-interstate-95-f668f36f01d44a6cae4b6bfa2f9b3021).
-Looked at for lane, median and guardrail layout; that layout carried over to Dallas. **None of its meshes or textures are in the game or bundled here.** The author wrote to 99.Miles, who is fine with this use if credited. Keep this credit.
+Looked at for lane, median and guardrail layout; that layout carried over to Dallas. **None of its meshes or textures are in the game or bundled here.** I wrote to 99.Miles, who is fine with this use if credited. Keep this credit.
 
 ## Engine clips
 
-The `h2r_` (idle, low, mid, high, decel) and `s1k_` (idle, low, high, decel) files in `engine-clips/` are the author's own: the author holds the source and the licence. No reuse licence has been chosen for them yet, so all rights are reserved.
+The `h2r_` (idle, low, mid, high, decel) and `s1k_` (idle, low, high, decel) files in `engine-clips/` are my own: I hold the source and the licence. No reuse licence has been chosen for them yet, so all rights are reserved.
 
 There are no other sound files: wind, whine, whoosh, sirens, crash and the rest are synthesised by our own code.
