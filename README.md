@@ -22,6 +22,12 @@ No install, no server and no internet connection are needed.
 - Visor, chest and low cameras, a live dash and a phone with map and radar
 - A tuning drawer (Tab) where every feel value can be changed while riding, and saved as JSON
 
+## Unreal Engine 5 version
+
+A C++ version is in progress in Unreal Engine 5. Its code is not in this repository yet.
+
+![Unreal Engine 5 prototype: overcast Dallas with traffic](screenshots/ue5.png)
+
 ## Controls
 
 | key | does | pad |
@@ -67,7 +73,6 @@ npm test
 | `engine-clips/` | the two engine sound sets |
 | `screenshots/` | one per version from v2.2 |
 | `docs/NOTES.md` | development notes, version history and a feel-tuning playbook |
-| `Otobai-UE5-port/` | hand-off package for an Unreal Engine 5 port: full spec, tuning data, original models, textures |
 
 Also left out of this public copy: third-party reference footage and photos, and older builds.
 
