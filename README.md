@@ -90,4 +90,4 @@ Road, concrete and ground textures are from [Poly Haven](https://polyhaven.com) 
 
 This is an unofficial hobby project. It is not affiliated with or endorsed by any vehicle or equipment maker.
 
-The engine clips are the author's own. No licence has been chosen yet for the game's own code or the clips, so all rights in them are reserved. The third-party assets keep their own licences.
+The engine clips are my own. No licence has been chosen yet for the game's own code or the clips, so all rights in them are reserved. The third-party assets keep their own licences.
