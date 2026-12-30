@@ -78,7 +78,7 @@ Also left out of this public copy: third-party reference footage and photos, and
 
 ## Credits and licences
 
-These models are used under the licences shown. What was changed is listed in [CREDITS.md](Otobai-UE5-port/CREDITS.md).
+These models are used under the licences shown. What was changed is listed in [CREDITS.md](CREDITS.md).
 
 - "Kawashaki ninja h2" (https://skfb.ly/oFUyy) by Jonrss is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 - "First Person arms" (https://skfb.ly/6WwNn) by DJMaesen is licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
