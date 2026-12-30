@@ -1,0 +1,15 @@
+{
+  "name": "otabai",
+  "version": "3.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "test": "node test/sim.test.mjs && node test/forks.test.mjs && node test/streets.test.mjs && node test/traffic.test.mjs && node test/police.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

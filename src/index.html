@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Otabai</title>
+<meta name="claude:search" content="A first-person arcade motorcycle game. Ride one superbike through moving traffic at up to 410 km/h with keyboard or gamepad, on an elevated Tokyo expressway at night or a pale concrete Dallas interstate under a grey sky: lean, shift, tuck, wheelie, survive speed wobbles, split lanes for close call combos, outrun the police, crash in slow motion and reset instantly. Three camera views, a working phone with a live map on the handlebar, engine, wind and passing sound, and a live tuning drawer. Also described as a motorbike racing or riding simulator in 3D with traffic weaving.">
+<style>
+  :root { --ink: #f4f6f7; --dim: rgba(244,246,247,.56); --line: rgba(244,246,247,.16); --bg: rgba(6,7,8,.8); --mono: "Cascadia Mono", Consolas, ui-monospace, monospace; --ease: cubic-bezier(.3,.05,.1,1); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; background: #07080c; color: var(--ink); font: 13px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; user-select: none; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  button { font: inherit; color: inherit; background: none; border: 1px solid var(--line); height: 28px; padding: 0 10px; cursor: pointer; transition: background .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease); }
+  button:hover { border-color: var(--ink); } button.on { background: var(--ink); color: #08090a; border-color: var(--ink); }
+  :focus-visible { outline: 1px solid var(--ink); outline-offset: 2px; }
+
+  /* hud */
+  .hud { position: fixed; pointer-events: none; text-shadow: 0 0 10px rgba(0,0,0,.65), 0 1px 2px rgba(0,0,0,.7); }
+  #dash { left: 50%; bottom: 18px; transform: translateX(-50%); width: 252px; padding: 8px 12px 10px; background: rgba(6,7,8,.72); text-shadow: none; font-family: var(--mono); }
+  #dash .n { display: flex; align-items: baseline; justify-content: space-between; }
+  #speed { font-size: 38px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 82px; }
+  #dash small { font-size: 11px; color: var(--ink); opacity: .75; } #gear { font-size: 30px; line-height: 1; font-weight: 600; }
+  #strip { height: 3px; margin-top: 8px; background: rgba(0,0,0,.45); } #rpm { height: 100%; background: var(--ink); transform-origin: 0 0; }
+  #dash.flash #strip { height: 7px; margin-top: 4px; } 
+  #side { right: 22px; bottom: 18px; font-family: var(--mono); font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 60px; }
+  #side svg { filter: drop-shadow(0 0 3px rgba(0,0,0,.6)); }
+  #wob { width: 60px; opacity: 0; transition: opacity .2s; font-size: 11px; text-align: center; } #wob.on { opacity: 1; } #wob div { height: 3px; background: rgba(0,0,0,.45); margin-top: 2px; } #wobbar { display: block; height: 100%; background: var(--ink); transform-origin: 0 0; }
+  #wob.pre { color: var(--dim); } #wob.pre #wobbar { opacity: .5; }
+  #whl { width: 60px; opacity: 0; transition: opacity .2s; font-size: 11px; text-align: center; } #whl.on { opacity: 1; } #whl div { position: relative; height: 3px; background: rgba(0,0,0,.45); margin-top: 2px; } #whlbar { display: block; height: 100%; background: var(--ink); transform-origin: 0 0; } #whlmark { position: absolute; top: -4px; width: 1px; height: 11px; background: var(--ink); }
+  #wob.hot { animation: hot .16s steps(2) infinite; } @keyframes hot { 50% { opacity: .35; } }
+  #legend { left: 20px; bottom: 18px; max-width: 34vw; font-size: 12px; opacity: 0; transition: opacity .9s var(--ease); } #legend.on { opacity: .9; } #legend b { font: 600 12px var(--mono); }
+  #legend span { display: inline-block; margin-right: 12px; white-space: nowrap; }
+  #note { left: 50%; top: 24px; transform: translateX(-50%); font-size: 14px; opacity: 0; transition: opacity .35s var(--ease); } #note.on { opacity: 1; }
+  #load { left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 15px; transition: opacity .4s var(--ease); } #load.off { opacity: 0; }
+  #wake { left: 50%; top: 40%; transform: translateX(-50%); padding: 8px 14px; background: rgba(6,7,8,.72); font-size: 15px; text-shadow: none; opacity: 0; transition: opacity .3s var(--ease); } #wake.on { opacity: 1; }
+  /* the run: three slanted rows in the corner. The middle one is there only while a combo lives. */
+  #score { right: 26px; top: 20px; display: grid; justify-items: end; row-gap: 4px; font-family: var(--mono); text-shadow: none; opacity: 0; transition: opacity .5s var(--ease), right .42s var(--ease); } #score.on { opacity: 1; } body:has(#drawer.open) #score { right: 338px; } body.down #score { opacity: 0; transition: opacity .2s; }
+  #score .p { background: rgba(6,7,8,.74); transform: skewX(-14deg); } #score .p > * { transform: skewX(14deg); } #score small { font-size: 11px; color: var(--dim); }
+  #pb { padding: 3px 12px 4px; } #score:not(:has(#factors.on)) #pb { translate: -8px 27px; } #pb { transition: translate .4s var(--ease); } #pb > span { display: flex; gap: 9px; align-items: baseline; font-size: 12px; font-variant-numeric: tabular-nums; } #pb.new { background: var(--ink); color: #08090a; } #pb.new small { color: #3a3e42; }
+  #factors { display: flex; gap: 4px; margin-right: 6px; opacity: 0; transform: translateX(14px); transition: opacity .5s .25s var(--ease), transform .5s .25s var(--ease); } #factors.on { opacity: 1; transform: none; transition: opacity .16s var(--ease), transform .28s var(--ease); }
+  #factors .f { padding: 4px 11px 5px; } #factors .f > span { display: grid; justify-items: center; line-height: 1.15; } #factors .f b { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  #factors .x { background: var(--ink); color: #08090a; display: grid; place-items: center; min-width: 66px; padding: 0 12px; } #mult { font-size: 24px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #sum { position: relative; margin-right: 12px; min-width: 214px; padding: 7px 16px 9px; } #sum > span { display: flex; justify-content: flex-end; gap: 9px; align-items: baseline; } #points { font-size: 31px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; } #sum small { font-size: 12px; } #sum #left { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--ink); transform: scaleX(0); transform-origin: 100% 0; }
+  #hunt { position: relative; margin-right: 18px; display: flex; gap: 10px; align-items: center; padding: 5px 14px 7px; opacity: 0; translate: 14px 0; transition: opacity .4s var(--ease), translate .4s var(--ease); } #hunt.on { opacity: 1; translate: 0; } #hunt b { font-size: 13px; font-weight: 600; } #huntx { font-variant-numeric: tabular-nums; }
+  #hunt i { width: 9px; height: 9px; background: #ff3b3b; } #hunt i + i { background: #4a7dff; } #hunt.pursuit i { animation: cop 1.2s steps(1) infinite; } #hunt.pursuit i + i { animation-delay: -.6s; } #hunt.escaping i, #hunt.escaped i { opacity: .35; } @keyframes cop { 50% { opacity: .15; } } #huntleft { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ink); transform-origin: 100% 0; } #hunt.escaped { background: var(--ink); } #hunt.escaped :is(b, small) { color: #08090a; } #hunt.escaped i { display: none; }
+  #tag { margin-right: 20px; font-size: 11px; opacity: 0; text-shadow: 0 0 8px rgba(0,0,0,.8); } #score.hit #tag { animation: tag 1.3s var(--ease); } #score.hit .x { animation: hit .36s var(--ease); } @keyframes hit { 22% { transform: skewX(-14deg) scale(1.26); } } @keyframes tag { 0%, 60% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { #score.hit .x { animation: none; } }
+  /* after a crash: word, line, facts. One hairline carries the red. */
+  #crash { left: 7vw; bottom: 13vh; width: min(420px, 78vw); opacity: 0; } #crash.on { opacity: 1; transition: opacity .7s var(--ease); }
+  #crash::before { content: ''; position: absolute; inset: -90px -140px -13vh -7vw; z-index: -1; background: radial-gradient(ellipse at 35% 60%, rgba(4,5,7,.62), rgba(4,5,7,0) 70%); }
+  #crash h1 { font: 650 clamp(40px, 5.4vw, 84px)/.95 "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; letter-spacing: -.02em; margin-left: -.05em; }
+  #crash hr { height: 1px; border: 0; margin: 16px 0 14px; background: #d3122c; transform: scaleX(0); transform-origin: 0 0; } #crash.on hr { transform: none; transition: transform .9s .15s var(--ease); }
+  #crash div { display: flex; align-items: baseline; gap: 22px; font: 500 17px/1.3 var(--mono); font-variant-numeric: tabular-nums; } #crash kbd { margin-left: auto; align-self: center; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--ink); font: 600 14px var(--mono); }
+  #crash #crashrun { margin-top: 12px; font-size: 13px; gap: 24px; flex-wrap: wrap; } #crashrun small { font-size: 11px; color: var(--dim); margin-right: 7px; } #crashrun b { font-weight: 500; }
+  body.down #side, body.down #dash, body.down #legend { opacity: 0; }
+
+  /* tuning drawer */
+  #drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 312px; max-width: 88vw; background: var(--bg); border-left: 1px solid var(--line); transform: translateX(100%); visibility: hidden; transition: transform .42s var(--ease), visibility 0s .42s; display: flex; flex-direction: column; }
+  #drawer.open { transform: none; visibility: visible; transition: transform .42s var(--ease); }
+  #drawer header { padding: 14px 16px 12px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; } .bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .bar button { padding: 0 4px; } #presets { display: grid; gap: 6px; }
+  #json textarea { width: 100%; height: 110px; resize: vertical; background: rgba(0,0,0,.4); color: var(--ink); border: 1px solid var(--line); font: 11px/1.4 var(--mono); padding: 8px; user-select: text; } #json button { width: 100%; margin-top: 4px; }
+  #groups { overflow-y: auto; flex: 1; padding: 0 16px 24px; scrollbar-width: thin; scrollbar-color: rgba(244,246,247,.3) transparent; }
+  details { border-bottom: 1px solid var(--line); padding: 10px 0; } summary { cursor: pointer; list-style: none; font-weight: 600; padding: 2px 0; } summary::-webkit-details-marker { display: none; } summary::after { content: '+'; float: right; font-family: var(--mono); font-weight: 400; color: var(--dim); } details[open] > summary::after { content: '-'; }
+  .more { border: 0; padding: 4px 0 0; } .more > summary { font-weight: 400; color: var(--dim); }
+  .row { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; padding: 6px 0 2px; font-size: 12px; } .row output { font-family: var(--mono); color: var(--dim); } .row.dirty output { color: var(--ink); font-weight: 600; }
+  .row input { grid-column: 1 / -1; appearance: none; width: 100%; height: 16px; background: none; cursor: pointer; }
+  .row input::-webkit-slider-runnable-track { height: 1px; background: linear-gradient(90deg, var(--ink) var(--f), rgba(244,246,247,.28) var(--f)); } .row input::-webkit-slider-thumb { appearance: none; width: 5px; height: 13px; margin-top: -6px; background: var(--ink); }
+  .row input::-moz-range-track { height: 1px; background: rgba(244,246,247,.28); } .row input::-moz-range-progress { height: 1px; background: var(--ink); } .row input::-moz-range-thumb { width: 5px; height: 13px; border: 0; border-radius: 0; background: var(--ink); }
+  #clips small { font: 400 11px var(--mono); color: var(--dim); margin-left: 6px; } #clips .bar { margin-top: 8px; } #clipload, #clipclear { padding: 0; } #fallback { font-size: 12px; }
+  .clip { display: grid; grid-template-columns: 40px 66px minmax(0,1fr); padding: 3px 0; font-size: 12px; color: var(--dim); } .clip b { font-weight: 400; } .clip .name { text-align: right; font-family: var(--mono); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .clip.on, .clip.on small { color: var(--ink) !important; }
+  .seg { align-items: center; padding-bottom: 6px; } .pair { display: flex; } .pair button { height: 24px; padding: 0 9px; } .pair button + button { border-left: 0; }
+  .looks, .toggles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 6px 0; } .toggles { grid-template-columns: 1fr 1fr; } .looks button, .toggles button { padding: 0 2px; font-size: 12px; }
+  #bikestate, .state { padding: 6px 0 2px; font: 400 11px/1.5 var(--mono); color: var(--ink); overflow-wrap: anywhere; } #bikestate small, .state small { display: block; font-size: 11px; color: var(--dim); white-space: pre-line; } #bikestate .err, .state .err { color: var(--ink); border-left: 1px solid var(--ink); padding-left: 8px; margin-top: 4px; } #bikefit, #handfit, #phonefit { margin: 4px 0; } #bikefit summary, #handfit summary, #phonefit summary { font-size: 12px; }
+  .bikebar { display: flex; gap: 6px; padding: 4px 0 6px; } .bikebar .wide { flex: 1; padding: 0; } #visuals .clip { grid-template-columns: 40px 0 minmax(0,1fr); }
+  #credit, .credit { padding: 14px 0 4px; font-size: 10px; line-height: 1.5; color: rgba(244,246,247,.42); overflow-wrap: anywhere; } #credit a, .credit a { color: inherit; text-underline-offset: 2px; text-decoration-color: rgba(244,246,247,.25); } #credit a:hover, .credit a:hover { color: var(--ink); }
+  [hidden] { display: none !important; }
+  #grip { position: fixed; right: 0; top: 50%; width: 14px; height: 64px; margin-top: -32px; padding: 0; border: 0; opacity: .35; } #grip::after { content: ''; position: absolute; right: 4px; top: 12px; bottom: 12px; width: 1px; background: var(--ink); } #grip:hover { opacity: 1; }
+  body:has(#drawer.open) #side { right: 334px; } body:has(#drawer.open) #grip { display: none; } #side { transition: right .42s var(--ease); }
+  @media (max-width: 1100px) { body:has(#drawer.open) #side { opacity: 0; } }
+  @media (max-width: 760px) { #legend { display: none; } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="legend"><span><b>wasd</b> drive</span><span><b>shift</b> tuck</span><span><b>x</b> rear brake</span><span><b>v</b> cam</span><span><b>m</b> manual</span><span><b>e/q</b> gear</span><span><b>space</b> wheelie</span><span><b>c</b> clutch</span><span><b>b</b> look back</span><span><b>f</b> flash</span><span><b>p</b> phone</span><span><b>r</b> reset</span><span><b>tab</b> tune</span><span><b>h</b> keys</span></div>
+<div class="hud" id="dash"><div class="n"><span id="speed">0</span><small>km/h</small><small id="mode">auto</small><span id="gear">1</span></div><div id="strip"><div id="rpm"></div></div></div>
+<div class="hud" id="side"><div id="whl"><span id="whldeg"></span><div><i id="whlbar"></i><i id="whlmark"></i></div></div><div id="wob"><span id="woblabel">wobble</span><div><i id="wobbar"></i></div></div><svg width="60" height="34" viewBox="0 0 60 34" fill="none" stroke="#f4f6f7"><path d="M4 30A26 26 0 0 1 56 30" stroke-opacity=".5"/><path id="needle" d="M30 30V7" stroke-width="2"/></svg><span id="lean">0°</span></div>
+<div class="hud" id="note" role="status"></div>
+<div class="hud" id="wake">click to ride</div>
+<div class="hud" id="load">loading</div>
+<div class="hud" id="crash"><h1>CRASHED</h1><hr><div><span id="crashspeed"></span><span id="crashkind"></span><kbd>r</kbd></div><div id="crashrun"></div></div>
+<div class="hud" id="score"><div class="p" id="pb"><span><small>PB</small><b id="best">0</b></span></div><div id="factors"><div class="p f"><span><small>Proximity</small><b id="fprox"></b></span></div><div class="p f"><span><small>Speed</small><b id="ffast"></b></span></div><div class="p f"><span><small>Combo</small><b id="fcombo"></b></span></div><div class="p x"><span id="mult"></span></div></div><div class="p" id="sum"><span><b id="points">0</b><small>PTS</small></span><i id="left"></i></div><div class="p" id="hunt"><i></i><i></i><b id="huntword"></b><small id="huntx"></small><span id="huntleft"></span></div><span id="tag"></span></div>
+<button id="grip" aria-label="open tuning drawer"></button>
+<aside id="drawer" aria-label="tuning" inert>
+  <header>
+    <div id="presets"></div>
+    <div class="bar"><button id="copy">copy json</button><button id="paste">paste json</button><button id="save">save file</button><button id="reset">reset</button><button id="older" hidden>pre-v1.3 settings</button></div>
+    <div id="json" hidden><textarea id="area" spellcheck="false" aria-label="settings json" placeholder="paste json here"></textarea><button id="apply">apply</button></div>
+  </header>
+  <div id="groups">
+    <details open id="clips"><summary>engine clips <small id="clipstate"></small></summary>
+      <div id="cliplist"></div>
+      <input type="file" id="clipfiles" accept=".mp3,.wav,.ogg,audio/mpeg,audio/wav,audio/ogg" multiple hidden>
+      <div class="bar"><button id="clipload">load engine clips</button><button id="fallback"></button><button id="clipclear" hidden>remove clips</button></div>
+    </details>
+    <input type="file" id="bikefile" accept=".glb,model/gltf-binary" hidden>
+    <p id="credit">"Kawashaki ninja h2" (<a href="https://skfb.ly/oFUyy" target="_blank" rel="noopener">https://skfb.ly/oFUyy</a>) by Jonrss is licensed under Creative Commons Attribution (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">http://creativecommons.org/licenses/by/4.0/</a>). Modified: re-coloured, mirrors replaced by wings, dials live.</p>
+    <p class="credit">"First Person arms" (<a href="https://skfb.ly/6WwNn" target="_blank" rel="noopener">https://skfb.ly/6WwNn</a>) by DJMaesen is licensed under Creative Commons Attribution (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">http://creativecommons.org/licenses/by/4.0/</a>). Modified: bare fingers turned into leather, posed on the grips, textures compressed.</p>
+    <p class="credit">"Mobile phone" (<a href="https://skfb.ly/ouyRM" target="_blank" rel="noopener">https://skfb.ly/ouyRM</a>) by Alain Sorazu is licensed under Creative Commons Attribution-ShareAlike (<a href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener license">http://creativecommons.org/licenses/by-sa/4.0/</a>). Modified: scaled to the bike, screen drawn live. The file itself is unchanged.</p>
+    <p class="credit">"Generic passenger car pack" (<a href="https://skfb.ly/6sUFy" target="_blank" rel="noopener">https://skfb.ly/6sUFy</a>) by Comrade1280 is licensed under Creative Commons Attribution (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">http://creativecommons.org/licenses/by/4.0/</a>). Modified: split into single cars, repainted, lamps live, textures compressed.</p>
+    <p class="credit">"Pine trees pack (lowpoly, game ready, LODs)" (<a href="https://skfb.ly/pxNLU" target="_blank" rel="noopener">https://skfb.ly/pxNLU</a>) by LOLIPOP is licensed under Creative Commons Attribution (<a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener license">http://creativecommons.org/licenses/by/4.0/</a>). Modified: unused trees left out, textures compressed, sway added.</p>
+    <p class="credit">Grass / Road PBR textures via Poly Haven (CC0).</p>
+    <p class="credit">NY Interstate visual reference: [FIXED] New York, Highway Interstate 95 by 99.Miles (<a href="https://sketchfab.com/3d-models/fixed-new-york-highway-interstate-95-f668f36f01d44a6cae4b6bfa2f9b3021" target="_blank" rel="noopener">sketchfab.com</a>). Nothing from the model itself is in here.</p>
+  </div>
+</aside>
+<script type="module">/*BUNDLE*/</script>
+</body>
+</html>
